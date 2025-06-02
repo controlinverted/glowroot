@@ -25,8 +25,8 @@ import org.glowroot.agent.plugin.api.weaving.BindClassMeta;
 import org.glowroot.agent.plugin.api.weaving.BindReceiver;
 import org.glowroot.agent.plugin.api.weaving.OnReturn;
 import org.glowroot.agent.plugin.api.weaving.Pointcut;
+import org.glowroot.agent.plugin.common.ServletMessageSupplierInterface;
 import org.glowroot.agent.plugin.servlet.bclglowrootbcl.RequestClassMeta;
-import org.glowroot.agent.plugin.servlet.bclglowrootbcl.ServletMessageSupplier;
 
 public class RequestParameterAspect {
 
@@ -45,8 +45,8 @@ public class RequestParameterAspect {
             // only now is it safe to get parameters (if parameters are retrieved before this, it
             // could prevent a servlet from choosing to read the underlying stream instead of using
             // the getParameter* methods) see SRV.3.1.1 "When Parameters Are Available"
-            ServletMessageSupplier messageSupplier =
-                    (ServletMessageSupplier) context.getServletRequestInfo();
+            ServletMessageSupplierInterface messageSupplier =
+                    (ServletMessageSupplierInterface) context.getServletRequestInfo();
             if (messageSupplier == null || messageSupplier.isRequestParametersCaptured()) {
                 return;
             }
@@ -55,7 +55,7 @@ public class RequestParameterAspect {
         }
 
         private static void captureRequestParameters(RequestClassMeta requestClassMeta,
-                HttpServletRequest request, ServletMessageSupplier messageSupplier) {
+                HttpServletRequest request, ServletMessageSupplierInterface messageSupplier) {
             if (requestClassMeta.isBadParameterMapImplementation()) {
                 messageSupplier.setCaptureRequestParameters(
                         DetailCapture.captureRequestParameters(request));

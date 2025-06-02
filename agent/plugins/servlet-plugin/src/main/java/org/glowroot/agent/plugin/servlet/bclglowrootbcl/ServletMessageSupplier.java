@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 import org.glowroot.agent.plugin.api.Message;
 import org.glowroot.agent.plugin.api.MessageSupplier;
 import org.glowroot.agent.plugin.api.ThreadContext.ServletRequestInfo;
+import org.glowroot.agent.plugin.common.ServletMessageSupplierInterface;
 import org.glowroot.agent.plugin.api.checker.MonotonicNonNull;
 import org.glowroot.agent.plugin.api.checker.Nullable;
 import org.glowroot.agent.plugin.api.checker.RequiresNonNull;
@@ -37,7 +38,8 @@ import org.glowroot.agent.plugin.servlet.DetailCapture;
 
 // this class is thread-safe (unlike other MessageSuppliers) since it gets passed around to
 // auxiliary thread contexts for handling async servlets
-public class ServletMessageSupplier extends MessageSupplier implements ServletRequestInfo {
+public class ServletMessageSupplier extends MessageSupplier
+        implements ServletRequestInfo, ServletMessageSupplierInterface {
 
     private static final String MASK_TEXT = "****";
 
@@ -179,10 +181,12 @@ public class ServletMessageSupplier extends MessageSupplier implements ServletRe
         return jaxRsParts == null ? Collections.<String>emptyList() : jaxRsParts;
     }
 
+    @Override
     public boolean isRequestParametersCaptured() {
         return requestParameters != null;
     }
 
+    @Override
     public void setCaptureRequestParameters(Map<String, Object> requestParameters) {
         this.requestParameters = requestParameters;
     }
